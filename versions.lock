@@ -26,17 +26,17 @@ com.google.guava:listenablefuture:9999.0-empty-to-avoid-conflict-with-guava (1 c
 
 com.google.j2objc:j2objc-annotations:3.1 (1 constraints: b809f1a0)
 
-com.palantir.safe-logging:logger:3.22.0 (3 constraints: c521abd8)
+com.palantir.safe-logging:logger:3.22.0 (3 constraints: c621d8d8)
 
 com.palantir.safe-logging:logger-slf4j:3.22.0 (1 constraints: 320e9150)
 
 com.palantir.safe-logging:logger-spi:3.22.0 (2 constraints: 731e78b0)
 
-com.palantir.safe-logging:preconditions:3.22.0 (4 constraints: 20369915)
+com.palantir.safe-logging:preconditions:3.22.0 (4 constraints: 2136c615)
 
 com.palantir.safe-logging:safe-logging:3.22.0 (5 constraints: a148551e)
 
-com.palantir.tokens:auth-tokens:4.14.0 (1 constraints: 3b05473b)
+com.palantir.tokens:auth-tokens:4.15.0 (1 constraints: 3c054a3b)
 
 com.palantir.tritium:tritium-ids:0.128.0 (1 constraints: 6d05a840)
 
