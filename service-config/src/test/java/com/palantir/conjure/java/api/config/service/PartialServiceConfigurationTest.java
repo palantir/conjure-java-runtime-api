@@ -17,8 +17,10 @@
 package com.palantir.conjure.java.api.config.service;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.exc.InvalidFormatException;
 import com.palantir.conjure.java.api.config.ssl.SslConfiguration;
 import com.palantir.conjure.java.api.ext.jackson.ObjectMappers;
 import com.palantir.tokens.auth.BearerToken;
@@ -42,6 +44,7 @@ public final class PartialServiceConfigurationTest {
                 .backoffSlotSize(HumanReadableDuration.days(1))
                 .addUris("uri1")
                 .proxyConfiguration(ProxyConfiguration.of("host:80"))
+                .tlsKeyExchangeMode(TlsKeyExchangeMode.CLASSICAL)
                 .build();
         String camelCase = "{\"apiToken\":\"bearerToken\",\"security\":"
                 + "{\"trustStorePath\":\"truststore.jks\",\"trustStoreType\":\"JKS\",\"trustDefaultCas\":true,"
@@ -51,6 +54,7 @@ public final class PartialServiceConfigurationTest {
                 + "\"writeTimeout\":\"1 day\",\"maxNumRetries\":5,\"backoffSlotSize\":\"1 day\","
                 + "\"enableGcmCipherSuites\":null,\"enableHttp2\":null,"
                 + "\"fallbackToCommonNameVerification\":null,\"queueTimeout\":null,"
+                + "\"tlsKeyExchangeMode\":\"CLASSICAL\","
                 + "\"proxyConfiguration\":{\"hostAndPort\":\"host:80\",\"credentials\":null,\"type\":\"HTTP\"}}";
         String kebabCase = "{\"api-token\":\"bearerToken\",\"security\":"
                 + "{\"trust-store-path\":\"truststore.jks\",\"trust-store-type\":\"JKS\",\"key-store-path\":null,"
@@ -59,7 +63,7 @@ public final class PartialServiceConfigurationTest {
                 + "\"max-num-retries\":5,\"backoff-slot-size\":\"1 day\","
                 + "\"uris\":[\"uri1\"],\"proxy-configuration\":{\"host-and-port\":\"host:80\",\"credentials\":null},"
                 + "\"enable-gcm-cipher-suites\":null,\"enable-http2\":null,"
-                + "\"fallback-to-common-name-verification\":null}";
+                + "\"fallback-to-common-name-verification\":null,\"tls-key-exchange-mode\":\"CLASSICAL\"}";
 
         assertThat(mapper.writeValueAsString(serialized)).isEqualTo(camelCase);
         assertThat(mapper.readValue(camelCase, PartialServiceConfiguration.class))
@@ -76,12 +80,12 @@ public final class PartialServiceConfigurationTest {
                 + "\"readTimeout\":null,\"writeTimeout\":null,\"maxNumRetries\":null,"
                 + "\"backoffSlotSize\":null,\"enableGcmCipherSuites\":null,\"enableHttp2\":null,"
                 + "\"fallbackToCommonNameVerification\":null,\"queueTimeout\":null,"
-                + "\"proxyConfiguration\":null}";
+                + "\"tlsKeyExchangeMode\":null,\"proxyConfiguration\":null}";
         String kebabCase = "{\"api-token\":null,\"security\":null,\"connect-timeout\":null,"
                 + "\"read-timeout\":null,\"write-timeout\":null,\"max-num-retries\":null,\"backoff-slot-size\":null,"
                 + "\"enable-gcm-cipher-suites\":null,\"enable-http2\":null,"
                 + "\"fallback-to-common-name-verification\":null,"
-                + "\"queue-timeout\":null,"
+                + "\"queue-timeout\":null,\"tls-key-exchange-mode\":null,"
                 + "\"uris\":[],\"proxy-configuration\":null}";
 
         assertThat(ObjectMappers.newClientObjectMapper().writeValueAsString(serialized))
@@ -90,5 +94,24 @@ public final class PartialServiceConfigurationTest {
                 .isEqualTo(serialized);
         assertThat(mapper.readValue(kebabCase, PartialServiceConfiguration.class))
                 .isEqualTo(serialized);
+    }
+
+    @Test
+    public void deserialize_tlsKeyExchangeMode() throws Exception {
+        for (TlsKeyExchangeMode mode : TlsKeyExchangeMode.values()) {
+            assertThat(mapper.readValue(
+                                    "{\"tls-key-exchange-mode\":\"" + mode.name() + "\"}",
+                                    PartialServiceConfiguration.class)
+                            .tlsKeyExchangeMode())
+                    .contains(mode);
+        }
+    }
+
+    @Test
+    public void deserialize_unknownTlsKeyExchangeMode_fails() {
+        assertThatThrownBy(() ->
+                        mapper.readValue("{\"tls-key-exchange-mode\":\"CLASICAL\"}", PartialServiceConfiguration.class))
+                .isInstanceOf(InvalidFormatException.class)
+                .hasMessageContaining("CLASICAL");
     }
 }

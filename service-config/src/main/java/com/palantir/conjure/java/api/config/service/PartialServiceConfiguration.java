@@ -92,6 +92,13 @@ public interface PartialServiceConfiguration {
     @JsonAlias("queue-timeout")
     Optional<HumanReadableDuration> queueTimeout();
 
+    /**
+     * Which TLS key exchange mechanisms to offer when connecting to the service. A default value is not guaranteed,
+     * and may differ between client implementations.
+     */
+    @JsonAlias("tls-key-exchange-mode")
+    Optional<TlsKeyExchangeMode> tlsKeyExchangeMode();
+
     /** Proxy configuration for connecting to the service. If absent, uses system proxy configuration. */
     @JsonAlias("proxy-configuration")
     Optional<ProxyConfiguration> proxyConfiguration();

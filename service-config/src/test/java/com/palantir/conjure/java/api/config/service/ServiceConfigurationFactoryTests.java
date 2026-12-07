@@ -18,8 +18,10 @@ package com.palantir.conjure.java.api.config.service;
 
 import static com.palantir.logsafe.testing.Assertions.assertThatLoggableExceptionThrownBy;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.exc.InvalidFormatException;
 import com.fasterxml.jackson.dataformat.yaml.YAMLFactory;
 import com.fasterxml.jackson.datatype.jdk8.Jdk8Module;
 import com.google.common.collect.ImmutableList;
@@ -136,6 +138,7 @@ public final class ServiceConfigurationFactoryTests {
                 .enableGcmCipherSuites(enableGcm)
                 .fallbackToCommonNameVerification(fallbackToCn)
                 .proxyConfiguration(proxy)
+                .tlsKeyExchangeMode(TlsKeyExchangeMode.STRICT_PQ)
                 .build();
         ServicesConfigBlock services = ServicesConfigBlock.builder()
                 .putAllServices(ImmutableMap.of("service1", partial))
@@ -163,9 +166,28 @@ public final class ServiceConfigurationFactoryTests {
                 .enableGcmCipherSuites(enableGcm)
                 .fallbackToCommonNameVerification(fallbackToCn)
                 .proxy(proxy)
+                .tlsKeyExchangeMode(TlsKeyExchangeMode.STRICT_PQ)
                 .build();
 
         assertThat(service).isEqualTo(expected);
+    }
+
+    @Test
+    public void testTlsKeyExchangeModeDeserialization() {
+        ServiceConfigurationFactory factory =
+                ServiceConfigurationFactory.of(deserialize("configs/tls-key-exchange-mode.yml"));
+
+        assertThat(factory.get("camel-case").tlsKeyExchangeMode()).contains(TlsKeyExchangeMode.STRICT_PQ);
+        assertThat(factory.get("kebab-case").tlsKeyExchangeMode()).contains(TlsKeyExchangeMode.CLASSICAL);
+        assertThat(factory.get("absent").tlsKeyExchangeMode()).isEmpty();
+    }
+
+    @Test
+    public void testUnknownTlsKeyExchangeModeFailsDeserialization() {
+        assertThatThrownBy(() -> deserialize("configs/tls-key-exchange-mode-invalid.yml"))
+                .hasRootCauseInstanceOf(InvalidFormatException.class)
+                .rootCause()
+                .hasMessageContaining("CLASICAL");
     }
 
     @Test
@@ -200,7 +222,7 @@ public final class ServiceConfigurationFactoryTests {
                 + "\"readTimeout\":null,\"writeTimeout\":null,\"maxNumRetries\":null,\"backoffSlotSize\":null,"
                 + "\"enableGcmCipherSuites\":null,\"enableHttp2\":null,"
                 + "\"fallbackToCommonNameVerification\":null,\"queueTimeout\":null,"
-                + "\"proxyConfiguration\":null}},\"proxyConfiguration\":"
+                + "\"tlsKeyExchangeMode\":null,\"proxyConfiguration\":null}},\"proxyConfiguration\":"
                 + "{\"hostAndPort\":\"host:80\",\"credentials\":null,\"type\":\"HTTP\"},"
                 + "\"connectTimeout\":\"1 day\",\"readTimeout\":\"1 day\","
                 + "\"writeTimeout\":\"1 day\",\"backoffSlotSize\":\"1 day\","

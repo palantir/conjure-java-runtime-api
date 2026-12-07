@@ -59,6 +59,9 @@ public interface ServiceConfiguration {
 
     Optional<ProxyConfiguration> proxy();
 
+    /** See {@link PartialServiceConfiguration#tlsKeyExchangeMode}. */
+    Optional<TlsKeyExchangeMode> tlsKeyExchangeMode();
+
     static ImmutableServiceConfiguration.Builder builder() {
         return new Builder();
     }
