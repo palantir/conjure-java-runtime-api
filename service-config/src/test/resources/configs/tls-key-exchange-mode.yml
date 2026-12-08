@@ -1,0 +1,17 @@
+security:
+  trustStorePath: src/test/resources/trustStore.jks
+
+services:
+  camel-case:
+    uris:
+      - https://some.internal.url:8443/camel/api
+    tlsKeyExchangeMode: STRICT_PQ
+
+  kebab-case:
+    uris:
+      - https://some.internal.url:8443/kebab/api
+    tls-key-exchange-mode: CLASSICAL
+
+  absent:
+    uris:
+      - https://some.internal.url:8443/absent/api

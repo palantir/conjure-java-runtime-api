@@ -27,3 +27,20 @@ acceptedBreaks:
     - code: "java.method.addedToInterface"
       new: "method java.util.Optional<java.time.Duration> com.palantir.conjure.java.api.config.service.ServiceConfiguration::queueTimeout()"
       justification: "Adding support for Dialogue queue timeouts"
+  "2.84.0":
+    com.palantir.conjure.java.api:service-config:
+    - code: "java.method.abstractMethodAdded"
+      new: "method java.util.Optional<com.palantir.conjure.java.api.config.service.TlsKeyExchangeMode>\
+        \ com.palantir.conjure.java.api.config.service.ServicesConfigBlock::defaultTlsKeyExchangeMode()"
+      justification: "Adding support for configuring a default TLS key exchange mode;\
+        \ @Immutables annotated types are not meant for extension"
+    - code: "java.method.addedToInterface"
+      new: "method java.util.Optional<com.palantir.conjure.java.api.config.service.TlsKeyExchangeMode>\
+        \ com.palantir.conjure.java.api.config.service.PartialServiceConfiguration::tlsKeyExchangeMode()"
+      justification: "Adding support for configuring the TLS key exchange mode; @Immutables\
+        \ annotated types are not meant for extension"
+    - code: "java.method.addedToInterface"
+      new: "method java.util.Optional<com.palantir.conjure.java.api.config.service.TlsKeyExchangeMode>\
+        \ com.palantir.conjure.java.api.config.service.ServiceConfiguration::tlsKeyExchangeMode()"
+      justification: "Adding support for configuring the TLS key exchange mode; @Immutables\
+        \ annotated types are not meant for extension"

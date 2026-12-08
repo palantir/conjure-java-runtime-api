@@ -18,8 +18,10 @@ package com.palantir.conjure.java.api.config.service;
 
 import static com.palantir.logsafe.testing.Assertions.assertThatLoggableExceptionThrownBy;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.exc.InvalidFormatException;
 import com.fasterxml.jackson.dataformat.yaml.YAMLFactory;
 import com.fasterxml.jackson.datatype.jdk8.Jdk8Module;
 import com.google.common.collect.ImmutableList;
@@ -103,6 +105,7 @@ public final class ServiceConfigurationFactoryTests {
                 .defaultBackoffSlotSize(defaultBackoffSlotSize)
                 .defaultEnableGcmCipherSuites(defaultEnableGcm)
                 .defaultFallbackToCommonNameVerification(defaultFallbackToCn)
+                .defaultTlsKeyExchangeMode(TlsKeyExchangeMode.CLASSICAL)
                 .build();
         ServiceConfiguration service = ServiceConfigurationFactory.of(services).get("service1");
 
@@ -117,6 +120,7 @@ public final class ServiceConfigurationFactoryTests {
                 .enableGcmCipherSuites(defaultEnableGcm)
                 .fallbackToCommonNameVerification(defaultFallbackToCn)
                 .proxy(defaultProxyConfiguration)
+                .tlsKeyExchangeMode(TlsKeyExchangeMode.CLASSICAL)
                 .build();
 
         assertThat(service).isEqualTo(expected);
@@ -136,6 +140,7 @@ public final class ServiceConfigurationFactoryTests {
                 .enableGcmCipherSuites(enableGcm)
                 .fallbackToCommonNameVerification(fallbackToCn)
                 .proxyConfiguration(proxy)
+                .tlsKeyExchangeMode(TlsKeyExchangeMode.STRICT_PQ)
                 .build();
         ServicesConfigBlock services = ServicesConfigBlock.builder()
                 .putAllServices(ImmutableMap.of("service1", partial))
@@ -148,6 +153,7 @@ public final class ServiceConfigurationFactoryTests {
                 .defaultBackoffSlotSize(defaultBackoffSlotSize)
                 .defaultEnableGcmCipherSuites(defaultEnableGcm)
                 .defaultFallbackToCommonNameVerification(defaultFallbackToCn)
+                .defaultTlsKeyExchangeMode(TlsKeyExchangeMode.CLASSICAL)
                 .build();
         ServiceConfiguration service = ServiceConfigurationFactory.of(services).get("service1");
 
@@ -163,9 +169,49 @@ public final class ServiceConfigurationFactoryTests {
                 .enableGcmCipherSuites(enableGcm)
                 .fallbackToCommonNameVerification(fallbackToCn)
                 .proxy(proxy)
+                .tlsKeyExchangeMode(TlsKeyExchangeMode.STRICT_PQ)
                 .build();
 
         assertThat(service).isEqualTo(expected);
+    }
+
+    @Test
+    public void testTlsKeyExchangeModeDeserialization() {
+        ServiceConfigurationFactory factory =
+                ServiceConfigurationFactory.of(deserialize("configs/tls-key-exchange-mode.yml"));
+
+        assertThat(factory.get("camel-case").tlsKeyExchangeMode()).contains(TlsKeyExchangeMode.STRICT_PQ);
+        assertThat(factory.get("kebab-case").tlsKeyExchangeMode()).contains(TlsKeyExchangeMode.CLASSICAL);
+        assertThat(factory.get("absent").tlsKeyExchangeMode()).isEmpty();
+    }
+
+    @Test
+    public void testDefaultTlsKeyExchangeModeDeserialization() {
+        ServiceConfigurationFactory camelCase =
+                ServiceConfigurationFactory.of(deserialize("configs/tls-key-exchange-mode-default.yml"));
+        assertThat(camelCase.get("override").tlsKeyExchangeMode()).contains(TlsKeyExchangeMode.STRICT_PQ);
+        assertThat(camelCase.get("inherit").tlsKeyExchangeMode()).contains(TlsKeyExchangeMode.CLASSICAL);
+
+        ServiceConfigurationFactory kebabCase =
+                ServiceConfigurationFactory.of(deserialize("configs/tls-key-exchange-mode-default-kebab-case.yml"));
+        assertThat(kebabCase.get("override").tlsKeyExchangeMode()).contains(TlsKeyExchangeMode.STRICT_PQ);
+        assertThat(kebabCase.get("inherit").tlsKeyExchangeMode()).contains(TlsKeyExchangeMode.CLASSICAL);
+    }
+
+    @Test
+    public void testUnknownDefaultTlsKeyExchangeModeFailsDeserialization() {
+        assertThatThrownBy(() -> deserialize("configs/tls-key-exchange-mode-default-invalid.yml"))
+                .hasRootCauseInstanceOf(InvalidFormatException.class)
+                .rootCause()
+                .hasMessageContaining("CLASICAL");
+    }
+
+    @Test
+    public void testUnknownTlsKeyExchangeModeFailsDeserialization() {
+        assertThatThrownBy(() -> deserialize("configs/tls-key-exchange-mode-invalid.yml"))
+                .hasRootCauseInstanceOf(InvalidFormatException.class)
+                .rootCause()
+                .hasMessageContaining("CLASICAL");
     }
 
     @Test
@@ -200,11 +246,12 @@ public final class ServiceConfigurationFactoryTests {
                 + "\"readTimeout\":null,\"writeTimeout\":null,\"maxNumRetries\":null,\"backoffSlotSize\":null,"
                 + "\"enableGcmCipherSuites\":null,\"enableHttp2\":null,"
                 + "\"fallbackToCommonNameVerification\":null,\"queueTimeout\":null,"
-                + "\"proxyConfiguration\":null}},\"proxyConfiguration\":"
+                + "\"tlsKeyExchangeMode\":null,\"proxyConfiguration\":null}},\"proxyConfiguration\":"
                 + "{\"hostAndPort\":\"host:80\",\"credentials\":null,\"type\":\"HTTP\"},"
                 + "\"connectTimeout\":\"1 day\",\"readTimeout\":\"1 day\","
                 + "\"writeTimeout\":\"1 day\",\"backoffSlotSize\":\"1 day\","
-                + "\"enableGcmCipherSuites\":null,\"enableHttp2\":null,\"fallbackToCommonNameVerification\":null}";
+                + "\"enableGcmCipherSuites\":null,\"enableHttp2\":null,\"fallbackToCommonNameVerification\":null,"
+                + "\"tlsKeyExchangeMode\":null}";
         String kebabCase = "{\"api-token\":\"bearerToken\",\"security\":"
                 + "{\"trust-store-path\":\"truststore.jks\",\"trust-store-type\":\"JKS\",\"key-store-path\":null,"
                 + "\"key-store-password\":null,\"key-store-type\":\"JKS\",\"key-store-key-alias\":null},\"services\":"
@@ -230,7 +277,7 @@ public final class ServiceConfigurationFactoryTests {
         String serializedCamelCase = "{\"apiToken\":null,\"security\":null,\"services\":{},"
                 + "\"proxyConfiguration\":null,\"connectTimeout\":null,\"readTimeout\":null,\"writeTimeout\":null,"
                 + "\"backoffSlotSize\":null,\"enableGcmCipherSuites\":null,\"enableHttp2\":null,"
-                + "\"fallbackToCommonNameVerification\":null}";
+                + "\"fallbackToCommonNameVerification\":null,\"tlsKeyExchangeMode\":null}";
         String serializedKebabCase = "{\"api-token\":null,\"security\":null,\"services\":{},"
                 + "\"proxy-configuration\":null,\"connect-timeout\":null,\"read-timeout\":null,\"write-timeout\":null,"
                 + "\"backoff-slot-size\":null,\"enable-gcm-cipher-suites\":null,\"enable-http2\":null,"

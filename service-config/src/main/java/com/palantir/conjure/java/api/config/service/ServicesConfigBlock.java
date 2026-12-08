@@ -105,6 +105,14 @@ public abstract class ServicesConfigBlock {
     @JsonAlias("fallback-to-common-name-verification")
     public abstract Optional<Boolean> defaultFallbackToCommonNameVerification();
 
+    /**
+     * Default TLS key exchange mode for all services, used if the service specific mode is not defined in the
+     * {@link PartialServiceConfiguration}. See {@link PartialServiceConfiguration#tlsKeyExchangeMode()}.
+     */
+    @JsonProperty("tlsKeyExchangeMode")
+    @JsonAlias("tls-key-exchange-mode")
+    public abstract Optional<TlsKeyExchangeMode> defaultTlsKeyExchangeMode();
+
     public static ServicesConfigBlock empty() {
         return ImmutableServicesConfigBlock.of();
     }
