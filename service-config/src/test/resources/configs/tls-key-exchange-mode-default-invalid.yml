@@ -1,0 +1,9 @@
+security:
+  trustStorePath: src/test/resources/trustStore.jks
+
+tls-key-exchange-mode: CLASICAL
+
+services:
+  service1:
+    uris:
+      - https://some.internal.url:8443/service1/api

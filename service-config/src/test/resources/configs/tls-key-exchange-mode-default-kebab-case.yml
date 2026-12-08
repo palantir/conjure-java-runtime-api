@@ -1,0 +1,14 @@
+security:
+  trustStorePath: src/test/resources/trustStore.jks
+
+tls-key-exchange-mode: CLASSICAL
+
+services:
+  override:
+    uris:
+      - https://some.internal.url:8443/override/api
+    tls-key-exchange-mode: STRICT_PQ
+
+  inherit:
+    uris:
+      - https://some.internal.url:8443/inherit/api

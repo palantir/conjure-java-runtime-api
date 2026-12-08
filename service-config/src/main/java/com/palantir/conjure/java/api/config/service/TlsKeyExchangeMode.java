@@ -21,6 +21,9 @@ package com.palantir.conjure.java.api.config.service;
  * post-quantum hybrid key exchange groups such as {@code X25519MLKEM768}, which combine ML-KEM with a classical
  * elliptic-curve exchange (see <a href="https://openjdk.org/jeps/527">JEP 527</a>).
  * <p>
+ * The mode can be configured for all services with {@link ServicesConfigBlock#defaultTlsKeyExchangeMode()}, and for
+ * a single service with {@link PartialServiceConfiguration#tlsKeyExchangeMode()}, which takes precedence.
+ * <p>
  * The mode is fixed when a client is built: clients are not expected to fall back from one mode to another
  * automatically. Not all client implementations support every mode, and the mode used when none is configured is
  * chosen by the client implementation.

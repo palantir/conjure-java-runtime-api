@@ -93,8 +93,9 @@ public interface PartialServiceConfiguration {
     Optional<HumanReadableDuration> queueTimeout();
 
     /**
-     * Which TLS key exchange mechanisms to offer when connecting to the service. A default value is not guaranteed,
-     * and may differ between client implementations.
+     * Which TLS key exchange mechanisms to offer when connecting to the service. If absent,
+     * {@link ServicesConfigBlock#defaultTlsKeyExchangeMode()} is used. If neither is configured, the mode is chosen
+     * by the client implementation, and may differ between implementations.
      */
     @JsonAlias("tls-key-exchange-mode")
     Optional<TlsKeyExchangeMode> tlsKeyExchangeMode();
