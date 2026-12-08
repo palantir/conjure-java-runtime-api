@@ -28,20 +28,22 @@ package com.palantir.conjure.java.api.config.service;
 public enum TlsKeyExchangeMode {
     /**
      * Prefers post-quantum hybrid key exchange, while still allowing classical key exchange with servers that do not
-     * support it.
+     * support it. Clients that support this mode prefer {@code X25519MLKEM768}, followed by the classical
+     * {@code x25519}, even if the JVM's named groups are configured otherwise.
      */
     PREFER_PQ,
 
     /**
      * Requires post-quantum hybrid key exchange: connections to servers that do not support a post-quantum hybrid
-     * group fail the TLS handshake.
+     * group fail the TLS handshake. Clients that support this mode offer {@code X25519MLKEM768} even if the JVM's
+     * named groups are configured otherwise.
      */
     STRICT_PQ,
 
     /**
-     * Prefers classical key exchange, avoiding a post-quantum key share in the initial TLS handshake message. This
-     * works around servers and network middleboxes that cannot handle the larger handshake messages post-quantum key
-     * exchange requires.
+     * Uses only classical key exchange: post-quantum hybrid groups are not offered, so connections to servers that
+     * require post-quantum key exchange fail the TLS handshake. This works around servers and network middleboxes that
+     * cannot handle the larger handshake messages post-quantum key exchange requires.
      */
     CLASSICAL;
 }
