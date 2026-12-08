@@ -18,7 +18,7 @@ package com.palantir.conjure.java.api.config.service;
 
 /**
  * Controls which TLS key exchange mechanisms a client offers, and in particular whether it uses the TLS 1.3
- * post-quantum hybrid key exchange groups such as {@code X25519MLKEM768}, which combine ML-KEM with a classical
+ * post-quantum key exchange groups such as {@code X25519MLKEM768}, which combine ML-KEM with a classical
  * elliptic-curve exchange (see <a href="https://openjdk.org/jeps/527">JEP 527</a>).
  * <p>
  * The mode can be configured for all services with {@link ServicesConfigBlock#defaultTlsKeyExchangeMode()}, and for
@@ -30,23 +30,32 @@ package com.palantir.conjure.java.api.config.service;
  */
 public enum TlsKeyExchangeMode {
     /**
-     * Prefers post-quantum hybrid key exchange, while still allowing classical key exchange with servers that do not
-     * support it. Clients that support this mode prefer {@code X25519MLKEM768}, followed by the classical
-     * {@code x25519}, even if the JVM's named groups are configured otherwise.
+     * Prefers post-quantum key exchange, while allowing fallback to classical key exchange.
+     * <p>
+     * Clients MUST offer at least {@code X25519MLKEM768} and {@code x25519}, with {@code X25519MLKEM768} being the
+     * most preferred algorithm. Other post-quantum and classical algorithms are allowed.
+     * <p>
+     * Note that as of JDK25 only hybrid post-quantum algorithms are implemented, and {@code X25519MLKEM768} is the
+     * only one enabled by default.
      */
     PREFER_PQ,
 
     /**
-     * Requires post-quantum hybrid key exchange: connections to servers that do not support a post-quantum hybrid
-     * group fail the TLS handshake. Clients that support this mode offer {@code X25519MLKEM768} even if the JVM's
-     * named groups are configured otherwise.
+     * Requires post-quantum key exchange: connections to servers that do not support a post-quantum group will fail.
+     * <p>
+     * Clients MUST offer at least {@code X25519MLKEM768} as the most preferred algorithm. Other post-quantum
+     * algorithms are allowed. Classical algorithms are not allowed.
      */
     STRICT_PQ,
 
     /**
-     * Uses only classical key exchange: post-quantum hybrid groups are not offered, so connections to servers that
-     * require post-quantum key exchange fail the TLS handshake. This works around servers and network middleboxes that
-     * cannot handle the larger handshake messages post-quantum key exchange requires.
+     * Use only classical algorithms for key exchange: post-quantum groups are not offered, so connections to servers
+     * that require post-quantum key exchange will fail.
+     * <p>
+     * Clients MUST offer at least {@code x25519} as the most preferred algorithm. Other classical algorithms are
+     * allowed. Post-quantum algorithms are not allowed.
+     * <p>
+     * <b>This should only be used as a last-resort when post-quantum cryptography is not yet available!</b>
      */
     CLASSICAL;
 }
