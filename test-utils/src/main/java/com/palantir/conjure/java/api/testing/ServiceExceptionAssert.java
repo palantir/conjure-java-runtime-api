@@ -67,6 +67,18 @@ public class ServiceExceptionAssert extends AbstractThrowableAssert<ServiceExcep
         return this;
     }
 
+    public final ServiceExceptionAssert hasArgs(List<Arg<?>> args) {
+        isNotNull();
+
+        AssertableArgs actualArgs = new AssertableArgs(actual.getArgs());
+        AssertableArgs expectedArgs = new AssertableArgs(args);
+
+        failIfNotEqual("Expected safe args to be %s, but found %s", expectedArgs.safeArgs, actualArgs.safeArgs);
+        failIfNotEqual("Expected unsafe args to be %s, but found %s", expectedArgs.unsafeArgs, actualArgs.unsafeArgs);
+
+        return this;
+    }
+
     public final ServiceExceptionAssert hasNoArgs() {
         isNotNull();
 
@@ -78,6 +90,15 @@ public class ServiceExceptionAssert extends AbstractThrowableAssert<ServiceExcep
             failWithMessage(
                     "Expected no args, but found %s; service exception: %s", allArgs, Throwables.getStackTrace(actual));
         }
+
+        return this;
+    }
+
+    public final ServiceExceptionAssert hasTypeAndArgsOf(ServiceException other) {
+        isNotNull();
+
+        hasType(other.getErrorType());
+        hasArgs(other.getArgs());
 
         return this;
     }
