@@ -33,12 +33,11 @@ public class ServiceExceptionAssertTest {
         Assertions.assertThat(new ServiceException(actualType, SafeArg.of("a", "b"), UnsafeArg.of("c", "d")))
                 .hasCode(actualType.code())
                 .hasType(actualType)
-                .hasArgs(SafeArg.of("a", "b"), UnsafeArg.of("c", "d"));
-
-        Assertions.assertThat(new ServiceException(actualType, SafeArg.of("a", "b"), UnsafeArg.of("c", "d")))
-                .hasCode(actualType.code())
-                .hasType(actualType)
-                .hasArgs(UnsafeArg.of("c", "d"), SafeArg.of("a", "b")); // Order doesn't matter
+                // Order doesn't matter
+                .hasArgs(SafeArg.of("a", "b"), UnsafeArg.of("c", "d"))
+                .hasArgs(UnsafeArg.of("c", "d"), SafeArg.of("a", "b"))
+                .hasTypeAndArgsOf(new ServiceException(actualType, SafeArg.of("a", "b"), UnsafeArg.of("c", "d")))
+                .hasTypeAndArgsOf(new ServiceException(actualType, UnsafeArg.of("c", "d"), SafeArg.of("a", "b")));
 
         Assertions.assertThat(new ServiceException(actualType)).hasNoArgs();
 
@@ -93,5 +92,20 @@ public class ServiceExceptionAssertTest {
                         .containsArgs(UnsafeArg.of("c", "d")))
                 .isInstanceOf(AssertionError.class)
                 .hasMessageContaining("Expected unsafe args to contain {c=d}, but found {a=b}");
+
+        assertThatThrownBy(() -> Assertions.assertThat(new ServiceException(actualType))
+                        .hasTypeAndArgsOf(new ServiceException(ErrorType.INTERNAL)))
+                .isInstanceOf(AssertionError.class)
+                .hasMessageContaining("Expected ErrorType to be %s, but found %s", ErrorType.INTERNAL, actualType);
+
+        assertThatThrownBy(() -> Assertions.assertThat(new ServiceException(actualType, SafeArg.of("a", "b")))
+                        .hasTypeAndArgsOf(new ServiceException(actualType, SafeArg.of("c", "d"))))
+                .isInstanceOf(AssertionError.class)
+                .hasMessageContaining("Expected safe args to be {c=d}, but found {a=b}");
+
+        assertThatThrownBy(() -> Assertions.assertThat(new ServiceException(actualType, UnsafeArg.of("a", "b")))
+                        .hasTypeAndArgsOf(new ServiceException(actualType, UnsafeArg.of("c", "d"))))
+                .isInstanceOf(AssertionError.class)
+                .hasMessageContaining("Expected unsafe args to be {c=d}, but found {a=b}");
     }
 }
